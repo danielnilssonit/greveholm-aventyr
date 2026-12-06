@@ -11295,7 +11295,7 @@ Content.add(() => {
         target: (S, me) => {
           const spade = !S.flags.gravt25 && !Story.has('spade') ? 'spade25' : null, termos = !Story.has('termos') && !S.flags.kakao25 ? 'npc_astrid25' : null;
           if (me === 'lillan') return termos || 'mans25';
-          if (me === 'ivar') return spade || 'mans25';
+          if (me === 'ivar') return spade || (S.flags.gravt25 && termos) || 'mans25';
           return spade || 'mans25';   // i ensamspel har Lillan med sig chokladen från mamma
         },
         hints: (S, me) => !S.flags.gravt25 && !Story.has('spade') && me !== 'lillan' ? ['Man gräver bäst med en spade.', 'Pappas snöspade står i stallet.', 'Ta spaden i stallet.']
@@ -12113,7 +12113,7 @@ Content.add(() => {
   Chapters.def(N, {
     jobTip,
     title: 'Signalen',
-    music: S => S.flags.signal36 ? 'spok' : 'slott',
+    music: S => S.goals.signal36 ? 'spok' : 'slott',
     goals: [
       {id: 'kikare36', who: 'ivar', text: 'Låna pappas kikare', icon: 'kikare', target: 'npc_leif36',
         hints: ['Med en kikare ser man långt.', 'Pappa har en kikare i arbetsrummet.', 'Prata med pappa i arbetsrummet.']},
@@ -12121,7 +12121,7 @@ Content.add(() => {
         // på två datorer först de egna lamporna; sedan vindsfönstret om isen ska skrapas, annars hjälper man syskonet
         target: (S, me) => {
           let m = missing(S, me);
-          if (me) { const mine = m.filter(l => l[3] === me); if (mine.length || (S.goals.kikare36 && !S.flags.skrapat36)) m = mine; }
+          if (me) { const mine = m.filter(l => l[3] === me); if (mine.length || (me === 'ivar' && S.goals.kikare36 && !S.flags.skrapat36)) m = mine; }
           const l = m.find(([id]) => Things.get(SOURCE[id])) || m[0]; return l ? SOURCE[l[0]] : null;
         },
         hints: (S, me) => { const m = missing(S, me); return m.length ? HINT[m[0][0]] : ['Vi har alla lamporna!', 'Nu till vinden.', 'Bygg panelen vid vindsfönstret.']; }},
@@ -12541,7 +12541,11 @@ Content.add(() => {
       if (!Story.has('metspon') && !S.goals.fiske45) return rods(who);
       return D.say(who, 'Båthuset. Här står en gammal eka och väntar på sommaren.');
     },
-    items: {svard: ({who}) => chop(who)}});
+    items: {svard: ({who}) => {
+      const S = S0();
+      if (!inCh(S) || !S.goals.skata45 || !S.goals.lopp45 || S.flags.bathusOppet) return D.say(who, S.flags.bathusOppet ? 'Dörren är redan öppen.' : 'Båthuset. Dörren har frusit fast.');
+      return chop(who);
+    }}});
   async function chop(who) {
     if (who !== 'ivar') return D.say(who, 'Dörren har frusit fast. Ivar, hugg bort isen med svärdet!');
     D.cut(true, 'ivar');

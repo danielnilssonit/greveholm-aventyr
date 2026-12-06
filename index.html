@@ -3529,13 +3529,17 @@ const Castle = (() => {
       const stepG = new THREE.BoxGeometry(t.r * .9, .05, .24);
       for (let k = 0; k < steps; k++) {
         const a = Math.PI * 1.05 + k * .42 * (side === 'L' ? 1 : -1), y = y0 + k * .11;
-        // framsidan är bortskuren som resten av dockskåpet: bara stegen bakom snittet syns
-        if (Math.sin(a) > .35) continue;
+        // framsidan är bortskuren som resten av dockskåpet: rita steg hela vägen fram till snittet (z < -0.22)
+        if (Math.sin(a) > .72) continue;
         const st = new THREE.Mesh(stepG, pm('stone'));
         st.position.set(t.x + Math.cos(a) * t.r * .5, y + .025, t.z + Math.sin(a) * t.r * .5);
         st.rotation.y = -a; st.castShadow = st.receiveShadow = true;
         group.add(st);
       }
+      // stenavsats / gångbro i markplan (y = 0) så barnen går på riktigt golv mellan slottet och stallet/trädgården
+      // (ligger som ett tunt bjälklag framtill i tornet så spiraltrappan syns både uppåt och ner i källaren)
+      boxQ('stone', t.x - t.r - .06, t.x + t.r + .06, -SLAB, .004, t.z + .24, LIP, 1, ['top', 'bottom', 'back']);
+      boxQ('cut', t.x - t.r - .06, t.x + t.r + .06, -SLAB, .004, t.z + .24, LIP, 1, ['front']);
       // golvet längst ner i tornet (källaren) och snittkanten under det
       const bottom = new THREE.Mesh(new THREE.CircleGeometry(t.r + .04, 24, 0, Math.PI), pm('stone'));
       bottom.rotation.x = -Math.PI / 2; bottom.position.set(t.x, y0 + .004, t.z); bottom.receiveShadow = true; group.add(bottom);
@@ -3997,9 +4001,9 @@ const Castle = (() => {
         const pp = [V(9.2, 0, -.85), V(9.66, 0, -.85)];
         (a === 'sjon' ? pp.reverse() : pp).forEach(p => pts.push(p));
       } else if (a === 'stallet' || b === 'stallet' || a === 'tradgard' || b === 'tradgard') {
-        // ut genom dörren i hörntornets fot
+        // ut genom dörren i hörntornets fot, stadigt på stenavsatsen vid y = 0
         const sd = (a === 'stallet' || b === 'stallet') ? -1 : 1, tr = TURRETS[sd < 0 ? 'L' : 'R'];
-        const inside = [V(sd * 5.9, 0, -.6), V(tr.x, 0, tr.z + .45), V(sd * 7.35, 0, -.5)];
+        const inside = [V(sd * 5.9, 0, -.36), V(tr.x, 0, -.28), V(sd * 7.38, 0, -.36)];
         (ba.out ? inside.reverse() : inside).forEach(p => pts.push(p));
       } else {
         // dörr i mellanväggen (i tornet: dörren mellan lönnrummet och Grevens kammare)
